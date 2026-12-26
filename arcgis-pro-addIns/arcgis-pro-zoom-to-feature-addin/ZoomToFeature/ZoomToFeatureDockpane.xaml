@@ -1,0 +1,108 @@
+<UserControl x:Class="ZoomToFeature.ZoomToFeatureDockpaneView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:extensions="clr-namespace:ArcGIS.Desktop.Extensions;assembly=ArcGIS.Desktop.Extensions"
+             mc:Ignorable="d"
+             d:DesignHeight="560" d:DesignWidth="320">
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <!-- Pro's styles at design time; at run time Pro supplies them. -->
+        <extensions:DesignOnlyResourceDictionary Source="pack://application:,,,/ArcGIS.Desktop.Framework;component\Themes\Default.xaml"/>
+      </ResourceDictionary.MergedDictionaries>
+      <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
+    </ResourceDictionary>
+  </UserControl.Resources>
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="10">
+
+      <!-- Layer -->
+      <DockPanel Margin="0,0,0,2" LastChildFill="False">
+        <TextBlock DockPanel.Dock="Left" Text="Layer" Style="{DynamicResource Esri_TextBlockRegular}" VerticalAlignment="Center"/>
+        <Button DockPanel.Dock="Right" Content="Refresh" Padding="8,1" MinWidth="0"
+                Command="{Binding RefreshLayersCommand}"
+                ToolTip="Read the active map's feature layers again"
+                Style="{DynamicResource Esri_Button}"/>
+      </DockPanel>
+      <ComboBox ItemsSource="{Binding Layers}"
+                SelectedItem="{Binding SelectedLayer, Mode=TwoWay}"
+                DisplayMemberPath="DisplayName"
+                ToolTip="Feature layers in the active map"
+                Margin="0,0,0,8"/>
+
+      <!-- ID field -->
+      <TextBlock Text="ID field" Style="{DynamicResource Esri_TextBlockRegular}" Margin="0,0,0,2"/>
+      <ComboBox ItemsSource="{Binding Fields}"
+                SelectedItem="{Binding SelectedField, Mode=TwoWay}"
+                DisplayMemberPath="DisplayName"
+                ToolTip="The field that holds the ID you'll type"
+                Margin="0,0,0,8"/>
+
+      <!-- IDs -->
+      <TextBlock Text="IDs" Style="{DynamicResource Esri_TextBlockRegular}" Margin="0,0,0,2"/>
+      <TextBox x:Name="IdBox"
+               Text="{Binding IdText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+               AcceptsReturn="True" TextWrapping="Wrap"
+               MinHeight="48" MaxHeight="140"
+               VerticalScrollBarVisibility="Auto">
+        <TextBox.InputBindings>
+          <KeyBinding Key="Enter" Command="{Binding ZoomCommand}"/>
+        </TextBox.InputBindings>
+      </TextBox>
+      <TextBlock Text="{Binding IdHint}" TextWrapping="Wrap" FontSize="11" Opacity="0.75" Margin="0,2,0,8"
+                 Style="{DynamicResource Esri_TextBlockRegular}"/>
+
+      <!-- Options -->
+      <CheckBox Content="Match case" IsChecked="{Binding MatchCase}" Margin="0,0,0,3"
+                ToolTip="Off: abc-100 finds ABC-100. Only affects text fields."/>
+      <CheckBox Content="Select matching features" IsChecked="{Binding SelectMatches}" Margin="0,0,0,3"/>
+      <CheckBox Content="Clear selections on other layers" IsChecked="{Binding ClearOtherSelections}"
+                IsEnabled="{Binding SelectMatches}" Margin="18,0,0,3"/>
+      <CheckBox Content="Flash matching features" IsChecked="{Binding FlashMatches}" Margin="0,0,0,6"/>
+      <DockPanel Margin="0,0,0,10">
+        <TextBlock DockPanel.Dock="Left" Text="Scale for points" VerticalAlignment="Center" Margin="0,0,8,0"
+                   Style="{DynamicResource Esri_TextBlockRegular}"
+                   ToolTip="Scale used for a single point, and the closest it zooms in a 2D map"/>
+        <TextBox Text="{Binding PointScaleText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MinWidth="80"/>
+      </DockPanel>
+
+      <!-- Actions -->
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,10">
+        <Button Content="Clear" Command="{Binding ClearCommand}" MinWidth="70" Margin="0,0,6,0"
+                ToolTip="Empty the ID box and the results, and clear this layer's selection"
+                Style="{DynamicResource Esri_Button}"/>
+        <Button Content="Zoom" Command="{Binding ZoomCommand}" MinWidth="70"
+                ToolTip="Find the IDs and zoom to them (Enter)"
+                Style="{DynamicResource Esri_Button}"/>
+      </StackPanel>
+
+      <!-- Status -->
+      <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" Margin="0,0,0,6">
+        <TextBlock.Style>
+          <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding StatusIsError}" Value="True">
+                <Setter Property="Foreground" Value="#D8402A"/>
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </TextBlock.Style>
+      </TextBlock>
+      <TextBlock Text="{Binding NotFoundText}" TextWrapping="Wrap" Margin="0,0,0,6" Foreground="#C77A00"
+                 Visibility="{Binding HasNotFound, Converter={StaticResource BoolToVisibility}}"/>
+
+      <!-- Results -->
+      <StackPanel Visibility="{Binding HasResults, Converter={StaticResource BoolToVisibility}}">
+        <TextBlock Text="Found (pick one to zoom to it)" Style="{DynamicResource Esri_TextBlockRegular}" Margin="0,4,0,2"/>
+        <ListBox ItemsSource="{Binding Results}"
+                 SelectedItem="{Binding SelectedResult, Mode=TwoWay}"
+                 DisplayMemberPath="Label"
+                 MaxHeight="220"/>
+      </StackPanel>
+
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

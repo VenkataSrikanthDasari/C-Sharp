@@ -1,0 +1,90 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    ArcGIS Pro 3.3+ add-in (.NET 8, WPF).
+
+    Two ways to get the ArcGIS Pro assemblies:
+      1. Default: reference the DLLs of the ArcGIS Pro installed on this machine (like Esri's
+         Visual Studio template). The install folder is read from the registry; override it with
+         /p:ArcGISProFolder="D:\Apps\ArcGIS\Pro\" if needed.
+      2. /p:UseEsriNuGet=true: use Esri's "Esri.ArcGISPro.Extensions30" NuGet package instead
+         (handy on a build machine without Pro). That package comes with Esri's license agreement.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <OutputType>Library</OutputType>
+    <RootNamespace>ZoomToFeature</RootNamespace>
+    <AssemblyName>ZoomToFeature</AssemblyName>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <UseEsriNuGet Condition="'$(UseEsriNuGet)' == ''">false</UseEsriNuGet>
+    <ArcGISProFolder Condition="'$(ArcGISProFolder)' == ''">$(Registry:HKEY_LOCAL_MACHINE\SOFTWARE\ESRI\ArcGISPro@InstallDir)</ArcGISProFolder>
+    <ArcGISProFolder Condition="'$(ArcGISProFolder)' == ''">C:\Program Files\ArcGIS\Pro\</ArcGISProFolder>
+    <ArcGISProBin>$([MSBuild]::EnsureTrailingSlash('$(ArcGISProFolder)'))bin\</ArcGISProBin>
+  </PropertyGroup>
+
+  <!-- Add-in content: packaged into the .esriAddinX. -->
+  <ItemGroup>
+    <Content Include="Config.daml">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Images\ZoomToFeature16.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Images\ZoomToFeature32.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="DarkImages\ZoomToFeature16.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="DarkImages\ZoomToFeature32.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <!-- Option 1: ArcGIS Pro installed on this machine. -->
+  <ItemGroup Condition="'$(UseEsriNuGet)' != 'true'">
+    <Reference Include="ArcGIS.Core">
+      <HintPath>$(ArcGISProBin)ArcGIS.Core.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="ArcGIS.Desktop.Framework">
+      <HintPath>$(ArcGISProBin)ArcGIS.Desktop.Framework.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="ArcGIS.Desktop.Core">
+      <HintPath>$(ArcGISProBin)Extensions\Core\ArcGIS.Desktop.Core.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="ArcGIS.Desktop.Mapping">
+      <HintPath>$(ArcGISProBin)Extensions\Mapping\ArcGIS.Desktop.Mapping.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="ArcGIS.Desktop.Extensions">
+      <HintPath>$(ArcGISProBin)Extensions\DesktopExtensions\ArcGIS.Desktop.Extensions.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- Option 2: Esri's NuGet package (brings its own build targets for the .esriAddinX). -->
+  <ItemGroup Condition="'$(UseEsriNuGet)' == 'true'">
+    <PackageReference Include="Esri.ArcGISPro.Extensions30" Version="3.3.0.52636" />
+  </ItemGroup>
+
+  <!-- Builds ZoomToFeature.esriAddinX from the output. Comes with the ArcGIS Pro SDK. -->
+  <Import Project="$(ArcGISProBin)Esri.ProApp.SDK.Desktop.targets"
+          Condition="'$(UseEsriNuGet)' != 'true' AND Exists('$(ArcGISProBin)Esri.ProApp.SDK.Desktop.targets')" />
+
+</Project>
