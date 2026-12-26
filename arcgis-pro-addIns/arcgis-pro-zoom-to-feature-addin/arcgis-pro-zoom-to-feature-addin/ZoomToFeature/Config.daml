@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ArcGIS defaultAssembly="ZoomToFeature.dll"
+        defaultNamespace="ZoomToFeature"
+        xmlns="http://schemas.esri.com/DADF/Registry"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://schemas.esri.com/DADF/Registry file:///C:/Program%20Files/ArcGIS/Pro/bin/ArcGIS.Desktop.Framework.xsd">
+  <!-- desktopVersion is the oldest Pro release this add-in loads in: 3.3, the first on .NET 8. -->
+  <AddInInfo id="{267eee42-192d-4e78-a996-5ed98a8632bd}" version="1.0" desktopVersion="3.3.52636">
+    <Name>Zoom to Feature by ID</Name>
+    <Description>Pick a feature layer and its ID field, type one or more IDs, and zoom to, select and flash the matching features.</Description>
+    <Image>Images\ZoomToFeature32.png</Image>
+    <Author>Srikanth</Author>
+    <Company></Company>
+    <Date>12/25/2026</Date>
+    <Subject>Map Exploration</Subject>
+  </AddInInfo>
+  <modules>
+    <insertModule id="ZoomToFeature_Module" className="Module1" autoLoad="false" caption="Zoom to Feature">
+      <tabs>
+        <tab id="ZoomToFeature_Tab" caption="Find by ID" keytip="FI">
+          <group refID="ZoomToFeature_Group"/>
+        </tab>
+      </tabs>
+      <groups>
+        <group id="ZoomToFeature_Group" caption="Navigate" appearsOnAddInTab="false" keytip="N">
+          <button refID="ZoomToFeature_ShowDockpaneButton" size="large"/>
+        </group>
+      </groups>
+      <controls>
+        <!-- Enabled only while a map view is active. -->
+        <button id="ZoomToFeature_ShowDockpaneButton"
+                caption="Zoom to Feature"
+                className="ShowZoomToFeatureButton"
+                loadOnClick="true"
+                condition="esri_mapping_mapPane"
+                keytip="Z"
+                smallImage="Images\ZoomToFeature16.png"
+                largeImage="Images\ZoomToFeature32.png">
+          <tooltip heading="Zoom to Feature by ID">Open a pane where you type one or more feature IDs and zoom straight to them.<disabledText>Open or click into a map view first.</disabledText></tooltip>
+        </button>
+      </controls>
+      <dockPanes>
+        <dockPane id="ZoomToFeature_Dockpane"
+                  caption="Zoom to Feature"
+                  className="ZoomToFeatureDockpaneViewModel"
+                  dock="group"
+                  dockWith="esri_core_projectDockPane">
+          <content className="ZoomToFeatureDockpaneView"/>
+        </dockPane>
+      </dockPanes>
+    </insertModule>
+  </modules>
+</ArcGIS>

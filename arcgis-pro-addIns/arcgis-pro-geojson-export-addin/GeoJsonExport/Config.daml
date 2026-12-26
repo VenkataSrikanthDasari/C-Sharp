@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ArcGIS defaultAssembly="GeoJsonExport.dll"
+        defaultNamespace="GeoJsonExport"
+        xmlns="http://schemas.esri.com/DADF/Registry"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://schemas.esri.com/DADF/Registry file:///C:/Program%20Files/ArcGIS/Pro/bin/ArcGIS.Desktop.Framework.xsd">
+  <!-- desktopVersion is the oldest Pro release this add-in loads in: 3.3, the first on .NET 8. -->
+  <AddInInfo id="{10347741-7872-4ecd-8665-a0e81b4ef006}" version="1.0" desktopVersion="3.3.52636">
+    <Name>Export to GeoJSON</Name>
+    <Description>Export a layer's selected features, or all of them, to a GeoJSON file (RFC 7946, WGS84) with their attributes.</Description>
+    <Image>Images\GeoJsonExport32.png</Image>
+    <Author>Srikanth</Author>
+    <Company></Company>
+    <Date>12/26/2026</Date>
+    <Subject>Content</Subject>
+  </AddInInfo>
+  <modules>
+    <insertModule id="GeoJsonExport_Module" className="Module1" autoLoad="false" caption="Export to GeoJSON">
+      <tabs>
+        <tab id="GeoJsonExport_Tab" caption="GeoJSON" keytip="GJ">
+          <group refID="GeoJsonExport_Group"/>
+        </tab>
+      </tabs>
+      <groups>
+        <group id="GeoJsonExport_Group" caption="Export" appearsOnAddInTab="false" keytip="E">
+          <button refID="GeoJsonExport_ShowPaneButton" size="large"/>
+        </group>
+      </groups>
+      <controls>
+        <!-- Enabled only while a map view is active. -->
+        <button id="GeoJsonExport_ShowPaneButton"
+                caption="Export to GeoJSON"
+                className="ShowExportPaneButton"
+                loadOnClick="true"
+                condition="esri_mapping_mapPane"
+                keytip="G"
+                smallImage="Images\GeoJsonExport16.png"
+                largeImage="Images\GeoJsonExport32.png">
+          <tooltip heading="Export to GeoJSON">Open a pane where you export a layer's selected features, or all of them, to a GeoJSON file.<disabledText>Open or click into a map view first.</disabledText></tooltip>
+        </button>
+        <!-- On a layer's right-click menu in Contents: opens the pane with that layer picked. -->
+        <button id="GeoJsonExport_ContentsButton"
+                caption="Export to GeoJSON"
+                className="ExportLayerFromContentsButton"
+                loadOnClick="true"
+                smallImage="Images\GeoJsonExport16.png"
+                largeImage="Images\GeoJsonExport32.png">
+          <tooltip heading="Export to GeoJSON">Export this layer's selected features, or all of them, to a GeoJSON file.</tooltip>
+        </button>
+      </controls>
+      <dockPanes>
+        <dockPane id="GeoJsonExport_Dockpane"
+                  caption="Export to GeoJSON"
+                  className="ExportDockpaneViewModel"
+                  dock="group"
+                  dockWith="esri_core_projectDockPane">
+          <content className="ExportDockpaneView"/>
+        </dockPane>
+      </dockPanes>
+    </insertModule>
+    <!-- Adds the button to the bottom of a feature layer's right-click menu in Contents. -->
+    <updateModule refID="esri_mapping">
+      <menus>
+        <updateMenu refID="esri_mapping_layerContextMenu">
+          <insertButton refID="GeoJsonExport_ContentsButton" separator="true"/>
+        </updateMenu>
+      </menus>
+    </updateModule>
+  </modules>
+</ArcGIS>
